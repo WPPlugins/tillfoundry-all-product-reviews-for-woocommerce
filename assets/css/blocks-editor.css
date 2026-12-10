@@ -1,0 +1,179 @@
+/**
+ * Editor styles for the plugin blocks.
+ */
+
+/* ------------------------------------------------- Design picker in the sidebar */
+
+.awr-block-layouts {
+	display: grid;
+	grid-template-columns: repeat( 2, minmax( 0, 1fr ) );
+	gap: 8px;
+	margin-bottom: 8px;
+}
+
+.awr-block-layouts .awr-layout {
+	grid-template-rows: auto auto;
+	gap: 6px;
+	padding: 8px;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.awr-block-layouts .awr-preview {
+	height: 52px;
+	padding: 6px;
+}
+
+.awr-block-layouts .awr-layout__name {
+	font-size: 12px;
+	font-weight: 600;
+	color: #1d2327;
+}
+
+.awr-block-layouts .awr-preview i {
+	background: #c3c4c7;
+}
+
+/* Site default option: a dashed frame with a gear glyph. */
+.awr-preview--default {
+	position: relative;
+	border: 1px dashed #8c8f94;
+	background: #fff;
+}
+
+.awr-preview--default::before {
+	content: "\2699";
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	font-size: 20px;
+	color: #8c8f94;
+}
+
+/* --------------------------------------------------------- Canvas preview */
+
+/*
+ * The preview is real front end markup, so neutralise its links and form
+ * controls: clicking them inside the editor should not navigate the editor.
+ */
+.awr-block-preview a,
+.awr-block-preview button,
+.awr-block-preview select,
+.awr-block-preview input,
+.awr-block-preview form,
+.awr-block-preview label {
+	pointer-events: none;
+}
+
+.awr-block-preview .awr-wrapper {
+	margin: 0;
+}
+
+.awr-block-notice {
+	margin-bottom: 12px;
+}
+
+.awr-block-preview__loading {
+	padding: 24px;
+	text-align: center;
+	color: #646970;
+}
+
+/*
+ * A failed server render is not an empty one: the editor preview says so with
+ * a red left rule and a darker message so the two states never look alike.
+ */
+.awr-block-preview__error {
+	border-left: 4px solid #d63638;
+	background: #fcf0f1;
+	color: #8a1f21;
+	text-align: left;
+}
+
+.awr-block-preview__error p {
+	margin: 0;
+}
+
+.awr-block-preview__error p.awr-block-preview__error-detail {
+	margin-top: 4px;
+	font-size: 12px;
+	color: #b32d2e;
+}
+
+/* ------------------------------------------------- Style controls ---- */
+
+/*
+ * The colour controls are compact: a label, then the palette. Without this the
+ * palettes sit edge to edge and are hard to scan.
+ */
+
+.awr-color-control {
+	margin-bottom: 1.25rem;
+}
+
+.awr-color-control__label {
+	display: block;
+	margin-bottom: 0.35rem;
+	color: #1e1e1e;
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.awr-color-control .components-color-palette {
+	margin-bottom: 0;
+}
+
+.awr-color-control .components-color-palette__custom-color {
+	margin-bottom: 0.5rem;
+}
+
+.awr-color-control__help {
+	margin: 0.35rem 0 0;
+	color: #757575;
+	font-size: 11px;
+	line-height: 1.5;
+}
+
+.awr-block-layouts + .components-base-control {
+	margin-top: 0.75rem;
+}
+
+/* Group headings inside the inspector panels. */
+.awr-panel-heading {
+	margin: 0.5rem 0 0.75rem;
+	padding-top: 0.75rem;
+	border-top: 1px solid #e0e0e0;
+	color: #1e1e1e;
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.components-panel__body .awr-panel-heading:first-of-type {
+	padding-top: 0;
+	border-top: 0;
+}
+
+/* Image picker used by the hero and featured blocks. */
+.awr-image-control {
+	margin-bottom: 1rem;
+}
+
+.awr-image-control__preview {
+	display: block;
+	width: 100%;
+	max-width: 260px;
+	height: auto;
+	margin-bottom: 0.5rem;
+	border: 1px solid #dcd3c7;
+	border-radius: 8px;
+}
+
+.awr-image-control .components-button + .components-button {
+	margin-left: 0.5rem;
+}

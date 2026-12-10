@@ -1,0 +1,295 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "all-reviews/reviews",
+	"title": "Customer Reviews",
+	"category": "widgets",
+	"icon": "star-filled",
+	"description": "Show your WooCommerce product reviews with a rating summary, filters and customer photos. Choose one of six designs.",
+	"keywords": [
+		"reviews",
+		"woocommerce",
+		"ratings",
+		"testimonials",
+		"photos"
+	],
+	"textdomain": "tillfoundry-all-product-reviews-for-woocommerce",
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"attributes": {
+		"layout": {
+			"type": "string",
+			"default": ""
+		},
+		"columns": {
+			"type": "number",
+			"default": 0
+		},
+		"rows": {
+			"type": "number",
+			"default": 0
+		},
+		"masonry": {
+			"type": "string",
+			"default": ""
+		},
+		"accent": {
+			"type": "string",
+			"default": ""
+		},
+		"accentColor": {
+			"type": "string",
+			"default": ""
+		},
+		"bgColor": {
+			"type": "string",
+			"default": ""
+		},
+		"surfaceColor": {
+			"type": "string",
+			"default": ""
+		},
+		"textColor": {
+			"type": "string",
+			"default": ""
+		},
+		"headingColor": {
+			"type": "string",
+			"default": ""
+		},
+		"lineColor": {
+			"type": "string",
+			"default": ""
+		},
+		"starColor": {
+			"type": "string",
+			"default": ""
+		},
+		"mutedColor": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonColor": {
+			"type": "string",
+			"default": ""
+		},
+		"buttonTextColor": {
+			"type": "string",
+			"default": ""
+		},
+		"badgeColor": {
+			"type": "string",
+			"default": ""
+		},
+		"badgeTextColor": {
+			"type": "string",
+			"default": ""
+		},
+		"chipColor": {
+			"type": "string",
+			"default": ""
+		},
+		"chipTextColor": {
+			"type": "string",
+			"default": ""
+		},
+		"overlayColor": {
+			"type": "string",
+			"default": ""
+		},
+		"textSize": {
+			"type": "string",
+			"default": ""
+		},
+		"spacing": {
+			"type": "string",
+			"default": ""
+		},
+		"radius": {
+			"type": "number",
+			"default": 0
+		},
+		"photoSize": {
+			"type": "number",
+			"default": 0
+		},
+		"photoHeight": {
+			"type": "number",
+			"default": 0
+		},
+		"avatarSize": {
+			"type": "number",
+			"default": 0
+		},
+		"perPage": {
+			"type": "number",
+			"default": 0
+		},
+		"pagination": {
+			"type": "string",
+			"default": ""
+		},
+		"title": {
+			"type": "string",
+			"default": ""
+		},
+		"eyebrow": {
+			"type": "string",
+			"default": ""
+		},
+		"intro": {
+			"type": "string",
+			"default": ""
+		},
+		"heroImage": {
+			"type": "string",
+			"default": ""
+		},
+		"gridTitle": {
+			"type": "string",
+			"default": ""
+		},
+		"galleryTitle": {
+			"type": "string",
+			"default": ""
+		},
+		"galleryNote": {
+			"type": "string",
+			"default": ""
+		},
+		"ctaLabel": {
+			"type": "string",
+			"default": ""
+		},
+		"ctaUrl": {
+			"type": "string",
+			"default": ""
+		},
+		"showCategories": {
+			"type": "boolean",
+			"default": true
+		},
+		"closingQuote": {
+			"type": "string",
+			"default": ""
+		},
+		"closingByline": {
+			"type": "string",
+			"default": ""
+		},
+		"productId": {
+			"type": "string",
+			"default": ""
+		},
+		"category": {
+			"type": "string",
+			"default": ""
+		},
+		"rating": {
+			"type": "number",
+			"default": 0
+		},
+		"verified": {
+			"type": "string",
+			"default": ""
+		},
+		"photos": {
+			"type": "string",
+			"default": ""
+		},
+		"search": {
+			"type": "string",
+			"default": ""
+		},
+		"orderby": {
+			"type": "string",
+			"default": "date"
+		},
+		"order": {
+			"type": "string",
+			"default": "DESC"
+		},
+		"showSummary": {
+			"type": "boolean",
+			"default": true
+		},
+		"showFilters": {
+			"type": "boolean",
+			"default": true
+		},
+		"showSearch": {
+			"type": "boolean",
+			"default": false
+		},
+		"showPhotoFilter": {
+			"type": "boolean",
+			"default": false
+		},
+		"showProduct": {
+			"type": "boolean",
+			"default": true
+		},
+		"showAvatar": {
+			"type": "boolean",
+			"default": true
+		},
+		"showDate": {
+			"type": "boolean",
+			"default": true
+		},
+		"showCount": {
+			"type": "boolean",
+			"default": true
+		},
+		"showHero": {
+			"type": "boolean",
+			"default": true
+		},
+		"showStats": {
+			"type": "boolean",
+			"default": true
+		},
+		"showGridHead": {
+			"type": "boolean",
+			"default": true
+		},
+		"showFeatured": {
+			"type": "boolean",
+			"default": true
+		},
+		"showGallery": {
+			"type": "boolean",
+			"default": true
+		},
+		"showRating": {
+			"type": "boolean",
+			"default": true
+		},
+		"showContent": {
+			"type": "boolean",
+			"default": true
+		},
+		"showPhotos": {
+			"type": "boolean",
+			"default": true
+		},
+		"showVerified": {
+			"type": "boolean",
+			"default": true
+		},
+		"showPermalink": {
+			"type": "boolean",
+			"default": true
+		}
+	}
+}

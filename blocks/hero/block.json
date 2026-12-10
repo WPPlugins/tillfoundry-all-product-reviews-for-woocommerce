@@ -1,0 +1,37 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "all-reviews/hero",
+	"title": "Reviews Hero",
+	"category": "widgets",
+	"icon": "format-image",
+	"description": "A testimonial hero: a rating line built from your real reviews, a large serif headline, an intro, buttons, and a photo with a floating quote card.",
+	"keywords": [ "reviews", "testimonial", "hero", "header", "stories" ],
+	"textdomain": "tillfoundry-all-product-reviews-for-woocommerce",
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"align": [ "wide", "full" ],
+		"spacing": { "margin": true, "padding": true }
+	},
+	"attributes": {
+		"title": { "type": "string", "default": "Loved in every stitch." },
+		"intro": { "type": "string", "default": "" },
+		"ratingLabel": { "type": "string", "default": "" },
+		"showRating": { "type": "boolean", "default": true },
+		"imageId": { "type": "number", "default": 0 },
+		"imageUrl": { "type": "string", "default": "" },
+		"imageAlt": { "type": "string", "default": "" },
+		"buttonLabel": { "type": "string", "default": "Read the stories" },
+		"buttonUrl": { "type": "string", "default": "" },
+		"linkLabel": { "type": "string", "default": "" },
+		"linkUrl": { "type": "string", "default": "" },
+		"showQuote": { "type": "boolean", "default": true },
+		"quoteText": { "type": "string", "default": "" },
+		"quoteAuthor": { "type": "string", "default": "" },
+		"productId": { "type": "string", "default": "" },
+		"category": { "type": "string", "default": "" },
+		"orderby": { "type": "string", "default": "date" },
+		"order": { "type": "string", "default": "DESC" }
+	}
+}

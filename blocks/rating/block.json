@@ -1,0 +1,25 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "all-reviews/rating",
+	"title": "Review Rating",
+	"category": "widgets",
+	"icon": "star-filled",
+	"description": "A compact average rating line, for example \"4.8 out of 5, based on 132 reviews\".",
+	"keywords": [ "reviews", "rating", "stars", "average" ],
+	"textdomain": "tillfoundry-all-product-reviews-for-woocommerce",
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"align": [ "wide", "full" ],
+		"spacing": { "margin": true, "padding": true }
+	},
+	"attributes": {
+		"accent": { "type": "string", "default": "" },
+		"label": { "type": "string", "default": "" },
+		"showCount": { "type": "boolean", "default": true },
+		"showRating": { "type": "boolean", "default": true },
+		"productId": { "type": "string", "default": "" },
+		"category": { "type": "string", "default": "" }
+	}
+}

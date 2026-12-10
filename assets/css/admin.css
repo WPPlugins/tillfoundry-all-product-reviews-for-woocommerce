@@ -1,0 +1,1738 @@
+/**
+ * Admin styles for the "All Reviews" screen.
+ */
+
+/*
+ * The plugin screens must not widen the page body. WordPress content wrappers
+ * are `width: 100%` with horizontal padding; with the default content-box the
+ * padding is added on top of that width and the document scrolls sideways at
+ * phone widths even when the reviews table is inside its own scroll container.
+ * admin.css is only enqueued on the plugin screens.
+ */
+#wpbody-content {
+	box-sizing: border-box;
+}
+
+/*
+ * The admin screen renders the shared star and rating-bar markup from
+ * reviews.css, but it has no `.awr-wrapper` ancestor, so the front-end style
+ * contract never reaches it. Declare the tokens those components read here:
+ * without them `.awr-stars__fill` inherits the empty-star grey and
+ * `.awr-bar__fill` resolves to a transparent background, so every rating row
+ * looks unrated. `--awr-user-star` is honoured when a site sets it, otherwise
+ * the design default is used.
+ */
+.tillapr-admin {
+	--awr-star: var( --awr-user-star, #f0a500 );
+	--awr-accent: #2c6ecb;
+	--awr-muted: #646970;
+	--awr-border: #dcdcde;
+	--awr-text: #1d2327;
+}
+
+/*
+ * Server-rendered confirmation for permanent deletion. It sits above the table
+ * so a no-JavaScript admin sees the target and the second explicit step before
+ * any row is removed.
+ */
+.tillapr-admin .awr-confirm {
+	margin: 16px 0;
+	padding: 16px 18px;
+	border: 1px solid #dba617;
+	border-left: 4px solid #dba617;
+	border-radius: 4px;
+	background: #fcf9e8;
+}
+
+.tillapr-admin .awr-confirm__title {
+	margin: 0 0 6px;
+	font-size: 16px;
+}
+
+.tillapr-admin .awr-confirm__notice {
+	margin: 0 0 10px;
+	font-weight: 600;
+}
+
+.tillapr-admin .awr-confirm__list {
+	margin: 0 0 12px 1.4em;
+	list-style: disc;
+}
+
+.tillapr-admin .awr-confirm__list li {
+	margin: 0 0 4px;
+}
+
+.tillapr-admin .awr-confirm__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+}
+
+/*
+ * Irreversible delete: use the same red WordPress applies to destructive
+ * controls instead of the primary blue it used to share with Save. Cancel
+ * remains the neutral secondary button beside it.
+ */
+.tillapr-admin .awr-confirm__delete {
+	border-color: #b32d2e;
+	background: #b32d2e;
+	color: #fff;
+}
+
+.tillapr-admin .awr-confirm__delete:hover,
+.tillapr-admin .awr-confirm__delete:focus {
+	border-color: #8a2424;
+	background: #8a2424;
+	color: #fff;
+}
+
+.tillapr-admin .awr-confirm__delete:focus {
+	box-shadow: 0 0 0 1px #fff, 0 0 0 3px #b32d2e;
+	outline: 2px solid transparent;
+}
+
+.tillapr-admin .awr-cards {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin: 16px 0;
+}
+
+.tillapr-admin .awr-card {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 130px;
+	padding: 12px 16px;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	background: #fff;
+	color: #1d2327;
+	text-decoration: none;
+}
+
+.tillapr-admin a.awr-card:hover,
+.tillapr-admin a.awr-card:focus {
+	border-color: #2271b1;
+	box-shadow: 0 0 0 1px #2271b1;
+	color: #2271b1;
+}
+
+.tillapr-admin .awr-card.is-active {
+	border-color: #2271b1;
+	background: #f0f6fc;
+}
+
+/*
+ * The current filter is not signalled by colour alone. The label is also
+ * underlined so the active choice survives a colour-blind or forced-colours
+ * rendering, and aria-current carries the same state to assistive tech.
+ */
+.tillapr-admin .awr-card.is-active .awr-card__label,
+.tillapr-admin__summary .awr-bar.is-active .awr-bar__label {
+	text-decoration: underline;
+	text-underline-offset: 2px;
+}
+
+.tillapr-admin .awr-card__value {
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+.tillapr-admin .awr-card__label {
+	font-size: 12px;
+	text-transform: uppercase;
+	letter-spacing: 0.03em;
+	color: #646970;
+}
+
+/*
+ * The approved-average tile is a read-only figure, not a status filter. It
+ * keeps the .awr-card box but is visibly demoted (dashed border, muted fill,
+ * no pointer) and captioned so a store owner does not click it expecting to
+ * filter the list.
+ */
+.tillapr-admin .awr-card--static {
+	border-style: dashed;
+	background: #f6f7f7;
+	cursor: default;
+}
+
+.tillapr-admin .awr-card__caption {
+	font-size: 11px;
+	font-style: italic;
+	/* 5.15:1 on the static card's #f6f7f7 fill; #8c8f94 was 3.02:1 and failed
+	   WCAG 2.1 AA for this 11px text. */
+	color: #646970;
+}
+
+/*
+ * While a search or filter is active the tile no longer shows the storefront
+ * figure; it shows the same set as the table and the bars. Promote the caption
+ * from a small italic aside to a normal line so the changed scope is read
+ * before the number, not after it.
+ */
+.tillapr-admin .awr-card__caption--scoped {
+	font-size: 12px;
+	font-style: normal;
+}
+
+.tillapr-admin__summary {
+	max-width: 520px;
+	margin-bottom: 20px;
+}
+
+.tillapr-admin__summary .awr-bar {
+	padding: 3px 6px;
+}
+
+.tillapr-admin__summary .awr-bar__label {
+	flex: 0 0 4rem;
+	font-size: 12px;
+}
+
+.tillapr-admin__summary .awr-bar__count {
+	font-size: 12px;
+}
+
+.tillapr-admin__product {
+	padding: 8px 12px;
+	border-left: 4px solid #2271b1;
+	background: #f6f7f7;
+}
+
+/*
+ * The colour swatch is the primary visual picker on the Review Page settings
+ * screen, but core renders `input[type="color"]` at roughly 27x22px - below
+ * the 44x44 minimum touch target. Give it the minimum size and align it with
+ * the hex field so the pair reads as one control row. Scoped to this
+ * plugin's own settings screen.
+ */
+.tillapr-admin #awr-accent-picker {
+	width: 44px;
+	height: 44px;
+	min-width: 44px;
+	min-height: 44px;
+	padding: 3px;
+	vertical-align: middle;
+}
+
+
+.tillapr-admin-filters {
+	margin: 12px 0;
+	padding: 12px;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	background: #fff;
+}
+
+.tillapr-admin-filters__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+}
+
+/*
+ * WP core hides .screen-reader-text, so an invisible label left every select
+ * showing only its default value. Each control now carries a visible label
+ * stacked above it, which keeps the flex row scannable without widening it.
+ */
+.tillapr-admin-filters .awr-field {
+	display: inline-flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.tillapr-admin-filters .awr-field__label {
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.4;
+	color: #1d2327;
+}
+
+/*
+ * The raw product ID box is a fallback for products that are not in the
+ * (capped) dropdown, so it lives behind a disclosure instead of sitting next
+ * to the friendly product select. It takes a full row when opened.
+ */
+.tillapr-admin-filters .awr-field--id {
+	flex-basis: 100%;
+}
+
+.tillapr-admin-filters .awr-field--id > summary {
+	cursor: pointer;
+}
+
+.tillapr-admin-filters select,
+.tillapr-admin-filters input[type="search"],
+.tillapr-admin-filters input[type="text"],
+.tillapr-admin-filters input[type="number"] {
+	max-width: 220px;
+}
+
+/* Keep the product ID field wide enough to read its value and placeholder
+   instead of clipping it to "Produ...". */
+.tillapr-admin-filters input[type="text"],
+.tillapr-admin-filters input[type="number"] {
+	min-width: 150px;
+	width: auto;
+}
+
+/*
+ * The moderation table is wider than a phone viewport. Keep it in a scroll
+ * container at every width so the page body itself never scrolls sideways; the
+ * media query below sets the readable minimum table width on small screens.
+ */
+.awr-table-wrap {
+	max-width: 100%;
+	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
+
+	/*
+	 * `overflow-x: auto` makes this wrapper a block formatting context, but it
+	 * does not clear the floated bulk-action select in the tablenav above.
+	 * Core's `.tablenav` is 32px tall while its floated select is 40px, so
+	 * without this the table starts beside that float — measured at 1440px as
+	 * a 204px gutter between the filter card and the table. Clearing both
+	 * keeps the table on the same left edge as the filter card.
+	 */
+	clear: both;
+}
+
+/*
+ * Pagination. paginate_links() emits bare `<a class="page-numbers">` anchors,
+ * and core's admin CSS only sizes `.tablenav-pages .button` and
+ * `.tablenav-pages-navspan`. At 380px each number was 7.2x15px and "Next page"
+ * was 4.3x15px, so the control read as a line of loose digits. Give the links
+ * the same 32px button box core uses for table navigation, raised to the 44px
+ * touch minimum below 782px. Explicit box-sizing keeps the border and padding
+ * inside the minimum size rather than adding to it.
+ */
+.tillapr-admin .tablenav-pages a.page-numbers,
+.tillapr-admin .tablenav-pages .page-numbers.current {
+	display: inline-block;
+	box-sizing: border-box;
+	min-width: 32px;
+	min-height: 32px;
+	margin: 0 1px;
+	padding: 0 6px;
+	border: 1px solid #c3c4c7;
+	border-radius: 3px;
+	background: #fff;
+	color: #2271b1;
+	line-height: 30px;
+	text-align: center;
+	vertical-align: middle;
+	text-decoration: none;
+}
+
+.tillapr-admin .tablenav-pages .page-numbers.current {
+	border-color: #2271b1;
+	background: #2271b1;
+	color: #fff;
+}
+
+/* The dots between page groups are a separator, not a control. */
+.tillapr-admin .tablenav-pages .page-numbers.dots {
+	border-color: transparent;
+	background: transparent;
+}
+
+.tillapr-admin .tablenav-pages a.page-numbers:focus,
+.tillapr-admin .tablenav-pages a.page-numbers:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: 1px;
+}
+
+/*
+ * The wrapper is a named, focusable region so a keyboard user can pan the
+ * 601-1259px table with the arrow keys instead of being stranded at the left
+ * edge. Draw a visible focus ring on the region itself: the default outline
+ * is easy to lose against the table border. admin.js only keeps the tab stop
+ * while the wrapper actually overflows, so at >=1260px it is not in the tab
+ * order at all.
+ */
+.awr-table-wrap.is-scrollable:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
+}
+
+/*
+ * Shown only in the 601-1259px band, where the table keeps its 1060px
+ * readable minimum and the wrapper scrolls to Product / Status / Date. Hidden
+ * at >=1260px (all columns fit) and in the <=600px stacked layout (nothing to
+ * pan). The switch is the same 1259px boundary as the table's min-width, so
+ * the hint is never hidden while there is width to scroll.
+ */
+.awr-table-scroll-hint {
+	display: none;
+}
+
+/*
+ * `table-layout: fixed` sizes a column from the first row's `width` and
+ * ignores its `min-width`. With every other column fixed, a narrow table
+ * left the Review column at 0px, so the table itself has to stay wide enough
+ * for its columns plus a readable Review share. This 920px floor is only used
+ * at >=1260px viewports, where the content area itself exceeds 1060px and all
+ * seven columns fit; the 601-1259px band raises it to 1060px below, because
+ * 920px was narrower than the fixed columns and the wrapper then scrolled a
+ * table whose Product column had collapsed to 0-4px.
+ */
+.awr-table {
+	min-width: 920px;
+}
+
+/*
+ * The stacked phone layout hides the table header, and with it the only
+ * "Select all" checkbox. Render a second, compact control beside the
+ * bulk-action select at that width; admin.js keeps both in sync.
+ */
+.awr-select-all-mobile {
+	display: none;
+}
+
+.awr-table .column-cb {
+	width: 2.2em;
+}
+
+/* Fixed widths keep the header labels on one line: with `table-layout: fixed`
+   the un-sized Author column otherwise shrinks below the width of its own
+   header text at the narrow breakpoint. The Review column is deliberately left
+   flexible (see below) so its excerpt is not the narrowest content on screen.
+   Author is 220px so a normal email address stays on one line instead of
+   breaking mid-token; see .awr-table__email below. */
+.awr-table .column-author {
+	width: 220px;
+}
+
+/*
+ * Review holds the excerpt and the row actions, i.e. the densest content in
+ * the table, so it takes the flexible share rather than a fixed 90px. Product
+ * is capped at 15% and Date at 130px so neither can starve Review; the
+ * min-width keeps the "Review" header from wrapping at the tablet layout's
+ * 160px share, and the wrapper scrolls below that rather than squeezing it.
+ */
+.awr-table .column-review {
+	width: auto;
+	min-width: 160px;
+}
+
+.awr-table .column-rating {
+	width: 110px;
+}
+
+.awr-table .column-status {
+	width: 100px;
+}
+
+.awr-table .column-date {
+	width: 130px;
+}
+
+.awr-table .column-product {
+	width: 15%;
+}
+
+.awr-table__excerpt {
+	margin-bottom: 4px;
+}
+
+/*
+ * Core hides list-table row actions off-screen (`left: -9999em`) and reveals
+ * them only on `tr:hover`. That leaves touch and keyboard users with no way to
+ * reach Edit / Approve / Trash: a focused action link stays at a negative left
+ * offset, outside the viewport. Reveal the actions whenever anything inside
+ * them has focus, so keyboard users at any width get the same affordance as a
+ * mouse hover. The mobile media query below makes them permanently visible
+ * because there is no hover on touch.
+ */
+.awr-table .row-actions:focus-within {
+	position: static;
+	left: auto;
+}
+
+/*
+ * A store owner scanning the list has no reason to hover every row, so core's
+ * hover-only reveal is an invisible affordance. Every row carries a small
+ * "Actions" button; clicking it opens the toolbar and keeps it open, clicking
+ * it again closes it (the `awr-actions-closed` rule below also suppresses the
+ * core hover reveal, so a second click actually hides it while the pointer is
+ * still over the row). The button is hidden at the widths and input types
+ * where the toolbar is already permanently visible.
+ */
+.awr-actions-toggle {
+	display: inline-flex;
+	align-items: center;
+	min-height: 24px;
+	margin: 2px 0 4px;
+	padding: 0 8px;
+	border: 1px solid #c3c4c7;
+	border-radius: 3px;
+	background: #fff;
+	color: #2271b1;
+	font-size: 12px;
+	line-height: 1.5;
+	cursor: pointer;
+}
+
+.awr-actions-toggle:hover {
+	border-color: #2271b1;
+	color: #135e96;
+}
+
+.awr-actions-toggle:focus {
+	border-color: #2271b1;
+	box-shadow: 0 0 0 1px #2271b1;
+	outline: 2px solid transparent;
+}
+
+.awr-actions-toggle[aria-expanded="true"] {
+	background: #f0f6fc;
+	border-color: #2271b1;
+}
+
+.awr-table tr.awr-actions-open .row-actions {
+	position: static;
+	left: auto;
+}
+
+/*
+ * Focusing the cue itself also reveals the toolbar, so keyboard users can
+ * reach the actions even if admin.js failed to load; the button is not a
+ * dead control when scripting is off. The sibling selector is deliberately
+ * weaker than the closed rule below: a second click still collapses the
+ * toolbar while the button keeps focus, which `.column-review:focus-within`
+ * (specificity 0,4,0) used to prevent.
+ */
+.awr-actions-toggle:focus + .row-actions {
+	position: static;
+	left: auto;
+}
+
+/*
+ * Closed wins over core's `tr:hover .row-actions` and the cue's focus reveal,
+ * so the button can both open and close the toolbar with a mouse. `visibility`
+ * also takes the hidden links out of the tab order: Tab from the still-focused
+ * cue moves to the next row instead of landing on an off-screen action.
+ */
+.awr-table tr.awr-actions-closed .row-actions {
+	position: relative;
+	left: -9999em;
+	visibility: hidden;
+}
+
+/*
+ * Core's common.css hides `.approve` with `display: none` and reveals it only
+ * under a bare status row class (`.unapproved`, `.spam`, `.trash`). The view
+ * emits that class on the row, but keep the moderation control visible here
+ * as well: the Approve link is only rendered when the review is not approved,
+ * so whenever it exists it is the right action. Without this, a dropped row
+ * class leaves the link at 0x0 behind a dangling ` | ` separator.
+ */
+.awr-table .row-actions span.approve {
+	display: inline;
+}
+
+/*
+ * Row actions are a wrapping flex toolbar at every width, spaced by `gap`
+ * rather than by inline " | " text. The separator spans stay in the markup
+ * for source order but are hidden: a pipe inside an inline-block group leaves
+ * a trailing "Approve |" at the end of any wrapped line (measured at 783px),
+ * which reads as a dangling divider. A flex gap cannot dangle, so the wrapped
+ * state is correct at 783, 800 and 1024px as well as on phones. Each action
+ * keeps its own non-wrapping group so a label never breaks mid-word.
+ */
+.awr-table .row-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px 10px;
+}
+
+.awr-table .row-actions > .awr-action-group {
+	display: inline-flex;
+	white-space: nowrap;
+}
+
+.awr-table .row-actions .awr-action-sep {
+	display: none;
+}
+
+/* Review photos attached by a photo review plugin. */
+.awr-table__photos {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+	margin: 0 0 4px;
+}
+
+/*
+ * A fixed 44x44 frame clips the fallback and any broken-image alt text, so a
+ * deleted attachment or an unreachable image host can never spill several
+ * words of alt text into the Date column. The link carries the description
+ * for assistive technology; the frame itself is decorative.
+ */
+.awr-table__photo-link {
+	display: inline-block;
+	flex: 0 0 auto;
+	line-height: 0;
+	border-radius: 3px;
+}
+
+.awr-table__thumb {
+	position: relative;
+	display: block;
+	width: 44px;
+	height: 44px;
+	overflow: hidden;
+	border: 1px solid #dcdcde;
+	border-radius: 3px;
+	background: #f0f0f1;
+}
+
+.awr-table__thumb img {
+	position: relative;
+	z-index: 1;
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+}
+
+/*
+ * Shown through a transparent/broken image and covered by a loaded one. A
+ * short generic placeholder is better than a 44px box of attachment alt text.
+ */
+.awr-table__thumb-fallback {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	color: #8c8f94;
+	font-size: 20px;
+}
+
+.awr-table__photo-link:hover .awr-table__thumb,
+.awr-table__photo-link:focus .awr-table__thumb {
+	border-color: #2271b1;
+}
+
+.awr-table__photo-file {
+	display: inline-block;
+	padding: 2px 6px;
+	border: 1px solid #dcdcde;
+	border-radius: 3px;
+	font-size: 11px;
+	text-decoration: none;
+}
+
+.awr-table__photo-more {
+	font-size: 11px;
+	color: #646970;
+}
+
+.awr-table__email,
+.awr-table__user,
+.awr-table__muted {
+	font-size: 12px;
+	color: #646970;
+}
+
+/*
+ * An email address is one unbreakable token. Without a wrap hint the browser
+ * breaks it mid-word once it exceeds the column, so allow it to break at any
+ * point rather than overflow or clip.
+ */
+.awr-table__email {
+	overflow-wrap: anywhere;
+	word-break: break-word;
+}
+
+.awr-table__rating-value {
+	margin-left: 6px;
+	font-weight: 600;
+}
+
+.awr-status {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 600;
+	background: #f0f0f1;
+	color: #3c434a;
+}
+
+.awr-status--approved {
+	background: #edfaef;
+	color: #1a7f37;
+}
+
+.awr-status--unapproved {
+	background: #fcf9e8;
+	color: #8a6116;
+}
+
+.awr-status--spam {
+	background: #fcf0f1;
+	color: #b32d2e;
+}
+
+.awr-status--trash {
+	background: #f6f7f7;
+	color: #646970;
+}
+
+/* ------------------------------------------------ Layout picker previews */
+
+.awr-settings__intro {
+	max-width: 60em;
+	margin: 12px 0 4px;
+}
+
+/*
+ * A second Save control above the six design cards, which otherwise push the
+ * only submit below 1,700px on desktop and 3,300px at 380px. It is sticky so
+ * the choice made at the top of the page can always be saved, while the
+ * bottom button stays where a native form puts it.
+ */
+.awr-settings__actions {
+	position: sticky;
+	top: 32px;
+	z-index: 20;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+	margin: 12px 0 16px;
+	padding: 10px 12px;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	background: #fff;
+	box-shadow: 0 1px 2px rgba( 0, 0, 0, 0.05 );
+}
+
+.awr-settings__actions .description {
+	margin: 0;
+}
+
+@media screen and ( max-width: 782px ) {
+
+	/* The admin bar is 46px tall at this breakpoint. */
+	.awr-settings__actions {
+		top: 46px;
+	}
+}
+
+.awr-layouts {
+	display: grid;
+	grid-template-columns: repeat( auto-fill, minmax( 260px, 1fr ) );
+	gap: 12px;
+	margin: 12px 0 24px;
+	padding: 0;
+	border: 0;
+}
+
+/* Three tidy columns (two rows of three) on a desktop screen. */
+@media screen and ( min-width: 1100px ) {
+
+	.awr-layouts {
+		grid-template-columns: repeat( 3, minmax( 0, 1fr ) );
+	}
+}
+
+.awr-layout {
+	position: relative;
+	display: grid;
+	grid-template-rows: auto auto 1fr;
+	gap: 8px;
+	padding: 14px;
+	border: 2px solid #dcdcde;
+	border-radius: 8px;
+	background: #fff;
+	cursor: pointer;
+}
+
+.awr-layout:hover {
+	border-color: #2271b1;
+}
+
+/*
+ * The .is-selected class is rendered server side and kept in step by admin.js.
+ * The :has() branch is progressive enhancement for browsers that support it,
+ * so the highlight still follows the radio if the script never runs.
+ */
+.awr-layout.is-selected,
+.awr-layout:has( input[type="radio"]:checked ) {
+	border-color: #2271b1;
+	box-shadow: 0 0 0 1px #2271b1;
+	background: #f0f6fc;
+}
+
+/*
+ * Selection is not signalled by colour alone. The active card carries a
+ * visible checkmark plus the word "Selected", so a colour-blind or
+ * forced-colours user can tell which design will be saved. The badge is
+ * rendered for every card and shown by the same .is-selected state the
+ * highlight uses; aria-hidden keeps the status from being announced twice
+ * because the radio itself already exposes "checked".
+ */
+.awr-layout__badge {
+	position: absolute;
+	top: 8px;
+	right: 8px;
+	display: none;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: #2271b1;
+	color: #fff;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.6;
+}
+
+.awr-layout.is-selected .awr-layout__badge,
+.awr-layout:has( input[type="radio"]:checked ) .awr-layout__badge {
+	display: inline-flex;
+}
+
+.awr-layout__badge-check {
+	font-size: 13px;
+	line-height: 1;
+}
+
+/* The radio stays reachable for keyboard and screen reader users. */
+.awr-layout input[type="radio"] {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect( 0, 0, 0, 0 );
+	border: 0;
+}
+
+/*
+ * The radio is clipped, so the focus ring has to be drawn on the card's
+ * preview. Use the general sibling combinator rather than `+`: the selected
+ * badge sits between the input and the preview in the markup, and an adjacent
+ * sibling selector silently matched nothing after that badge was added,
+ * leaving keyboard users with no visible focus position on the design cards.
+ */
+.awr-layout input[type="radio"]:focus-visible ~ .awr-preview {
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
+}
+
+.awr-layout__name {
+	font-size: 14px;
+	font-weight: 600;
+	color: #1d2327;
+}
+
+.awr-layout__description {
+	font-size: 12px;
+	line-height: 1.5;
+	color: #646970;
+}
+
+.awr-preview {
+	display: block;
+	height: 84px;
+	padding: 8px;
+	border-radius: 6px;
+	background: #f6f7f7;
+
+	/*
+	 * The wireframes are decorative thumbnails inside a fixed frame. Without
+	 * clipping, a variant whose rows are taller than 84px paints down over the
+	 * layout name: the Lookbook grid overflowed by 19px and Journal by 1px, so
+	 * the card label was partly covered. Clip at the frame edge so no variant
+	 * can ever collide with the text below it.
+	 */
+	overflow: hidden;
+}
+
+.awr-preview i {
+	display: block;
+	background: #c3c4c7;
+	border-radius: 2px;
+}
+
+/* List: stacked full width rows. */
+.awr-preview--list {
+	display: block;
+}
+
+.awr-preview--list i {
+	height: 12px;
+	margin-bottom: 6px;
+}
+
+.awr-preview--list i:nth-child( n + 4 ) {
+	display: none;
+}
+
+/* Customer Stories: split hero with a photo, dark stats band, quote cards. */
+.awr-preview--customer-stories {
+	display: grid;
+	grid-template-columns: repeat( 2, 1fr );
+	gap: 4px;
+}
+
+.awr-preview--customer-stories i:first-child,
+.awr-preview--customer-stories i:nth-child( 2 ) {
+	height: 26px;
+}
+
+.awr-preview--customer-stories i:nth-child( 3 ) {
+	grid-column: 1 / -1;
+	height: 12px;
+	background: #352820;
+}
+
+.awr-preview--customer-stories i:nth-child( n + 4 ) {
+	height: 20px;
+}
+
+/* Stories: hero band, four stat cells, then cards. */
+.awr-preview--stories {
+	display: grid;
+	grid-template-columns: repeat( 4, 1fr );
+	gap: 4px;
+}
+
+.awr-preview--stories i:first-child {
+	grid-column: 1 / -1;
+	height: 14px;
+}
+
+.awr-preview--stories i:nth-child( n + 2 ):nth-child( -n + 5 ) {
+	height: 12px;
+}
+
+.awr-preview--stories i:nth-child( n + 6 ) {
+	grid-column: span 2;
+	height: 24px;
+}
+
+/* Journal: masthead, one wide feature, then three notes. */
+.awr-preview--journal {
+	display: grid;
+	grid-template-columns: repeat( 3, 1fr );
+	gap: 4px;
+}
+
+.awr-preview--journal i:first-child {
+	grid-column: 1 / -1;
+	height: 12px;
+}
+
+.awr-preview--journal i:nth-child( 2 ) {
+	grid-column: 1 / -1;
+	height: 22px;
+}
+
+.awr-preview--journal i:nth-child( n + 3 ) {
+	height: 18px;
+}
+
+/* Lookbook: a dark band over a photo wall. */
+.awr-preview--lookbook {
+	display: grid;
+	grid-template-columns: repeat( 2, 1fr );
+	gap: 4px;
+	padding: 6px;
+	background: #2B2623;
+}
+
+.awr-preview--lookbook i:first-child {
+	grid-column: 1 / -1;
+	height: 12px;
+	background: #B24B33;
+}
+
+/*
+ * 12px band + three 20px photo rows + 4px gaps = the 84px frame exactly, so
+ * the photo wall keeps all three rows instead of being cut off mid-row.
+ */
+.awr-preview--lookbook i:nth-child( n + 2 ) {
+	height: 20px;
+	background: #4A423D;
+}
+
+/* Testimonials: a hero band, a stat row, then a card grid. */
+.awr-preview--testimonials {
+	display: grid;
+	grid-template-columns: repeat( 3, 1fr );
+	gap: 5px;
+}
+
+.awr-preview--testimonials i:first-child {
+	grid-column: 1 / -1;
+	height: 16px;
+}
+
+.awr-preview--testimonials i:nth-child( n + 2 ) {
+	height: 26px;
+}
+
+/*
+ * A width-only rule is not enough for touch. WordPress hides list-table row
+ * actions off-screen and reveals them on `tr:hover`, but an iPad in portrait
+ * is 810-834 CSS pixels wide - past the 782px breakpoint - and still has no
+ * hover-capable pointer. Left to core, the moderation actions on that screen
+ * sit at `left: -9999em` with no gesture that brings them back. Match the
+ * input device as well as the width: any pointer that cannot hover gets the
+ * actions permanently visible, in the same wrapped toolbar the phone layout
+ * uses rather than pipes dangling at the end of each wrapped line. Mouse and
+ * trackpad users keep the hover reveal.
+ */
+@media ( hover: none ) {
+
+	/* The toolbar is permanently visible here, so the cue is redundant. */
+	.awr-actions-toggle {
+		display: none;
+	}
+
+	.awr-table .row-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 10px;
+		margin-top: 6px;
+		position: static;
+		left: auto;
+	}
+
+	/* A row closed before the pointer became hoverless must not stay hidden. */
+	.awr-table tr.awr-actions-closed .row-actions {
+		position: static;
+		left: auto;
+		visibility: visible;
+	}
+
+	.awr-table .row-actions .awr-action-sep {
+		display: none;
+	}
+
+	.awr-table .row-actions span a {
+		display: inline-flex;
+		align-items: center;
+		min-width: 44px;
+		min-height: 44px;
+	}
+}
+
+/*
+ * The all-seven-columns-at-first-paint layout needs at least 1060px of
+ * content width, which a ~1260px viewport provides once the 160px admin menu
+ * is counted. At 1120px the content area is only about 918px, which is why
+ * the old 920px floor left Review ~107px wide. Between 601px and 1259px the
+ * table holds a 1060px readable minimum inside `.awr-table-wrap` instead of
+ * switching back to a squeezed fixed layout at 783px: 1060px covers every
+ * fixed column plus a 140px Product column and the 240px Review share, so
+ * Product cannot be starved to 0-4px and rows stay readable. Review is 240px
+ * there: the extra 80px lets two or three 44px row actions share a line
+ * instead of one pair per line, which kept tablet rows about 250px tall at
+ * 700px.
+ */
+@media screen and ( min-width: 601px ) and ( max-width: 1259px ) {
+
+	/*
+	 * 1060px is the sum of the columns that carry content in this band
+	 * (cb, 220px Author, 110px Rating, 240px Review, 140px Product,
+	 * 100px Status, 130px Date, plus cell padding). The earlier 920px
+	 * minimum was narrower than that sum, so the fixed layout took the
+	 * shortfall out of the percentage-sized Product column: it measured
+	 * 0-4px at 601-900px and every row grew to ~620px as the product link
+	 * wrapped one character per line. Product is a fixed 140px here for the
+	 * same reason - a percentage cannot be relied on to survive a shortfall.
+	 * The wrapper scrolls the extra width; the page itself never does.
+	 */
+	.awr-table {
+		min-width: 1060px;
+	}
+
+	.awr-table .column-review {
+		width: 240px;
+	}
+
+	.awr-table .column-product {
+		width: 140px;
+	}
+
+	/*
+	 * A text affordance for the columns that remain off-screen. `position:
+	 * sticky` keeps it at the wrapper's left edge while the table is panned.
+	 * This lives in the full 601-1259px band because the 1060px minimum
+	 * overflows the wrapper at every width below 1259px, not just below
+	 * 783px; outside that band there is nothing to pan.
+	 */
+	.awr-table-scroll-hint {
+		position: sticky;
+		left: 0;
+		z-index: 1;
+		display: block;
+		width: max-content;
+		max-width: 100%;
+		margin: 0 0 6px;
+		padding: 2px 4px;
+		background: #f0f0f1;
+		color: #646970;
+		font-size: 12px;
+		line-height: 1.4;
+	}
+}
+
+@media screen and ( max-width: 782px ) {
+
+	.awr-layouts {
+		grid-template-columns: minmax( 0, 1fr );
+	}
+
+	/* The moderation table is wider than a phone viewport. Rather than letting
+	   the fixed-layout headers wrap mid-word, hold a readable minimum width and
+	   scroll the table horizontally. */
+	.awr-table-wrap {
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+	}
+
+	/*
+	 * Core turns every `.wp-list-table tr` into a wrapping flex container below
+	 * 782px, which blockifies the cells and wraps the fixed-width header
+	 * ("Author", "Product", "Status", "Date") onto extra lines even inside the
+	 * tablet minimum width. Keep our own table a real table so the header stays
+	 * on one line and `.awr-table-wrap` scrolls it sideways instead.
+	 */
+	.wp-list-table.awr-table tr {
+		display: table-row;
+	}
+
+	.wp-list-table.awr-table thead th,
+	.wp-list-table.awr-table tbody td {
+		display: table-cell;
+	}
+
+	/*
+	 * Below 782px there is no hover on touch devices, and core relies on
+	 * `tr:hover` to reveal the row actions. Make them part of the row at every
+	 * phone/tablet width so Edit / Approve / Trash are always reachable.
+	 */
+	.awr-table .row-actions {
+		position: static;
+		left: auto;
+	}
+
+	/* The toolbar is permanent at this width; hide its redundant cue. */
+	.awr-actions-toggle {
+		display: none;
+	}
+
+	.awr-table tr.awr-actions-closed .row-actions {
+		position: static;
+		left: auto;
+		visibility: visible;
+	}
+
+	/*
+	 * The row actions are permanently visible at touch widths, so they are tap
+	 * targets, not hover-only text links. Core leaves them at the text line
+	 * height (28px); give them the same 44px minimum as the bulk controls.
+	 */
+	.awr-table .row-actions span a {
+		display: inline-flex;
+		align-items: center;
+		min-width: 44px;
+		min-height: 44px;
+	}
+
+	/*
+	 * Core's list-tables CSS hides `.tablenav.top .actions` below 782px,
+	 * expecting the bottom tablenav to repeat the bulk actions. Core's own
+	 * screens do repeat them there; this screen renders the bulk-action select
+	 * only in the top tablenav, so without this override the whole control is
+	 * `display: none` and bulk moderation is unreachable on a phone. Re-show
+	 * it and let it wrap instead of being hidden. The selector is scoped to
+	 * `.tillapr-admin` and outranks core's `.tablenav.top .actions`, so it wins
+	 * the cascade.
+	 */
+	.tillapr-admin .tablenav.top .actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		float: none;
+		gap: 8px;
+		margin: 0 0 8px;
+	}
+
+	/* The bulk select is a control, not a label: give it the phone's full row
+	   so it is not clipped to its default option. */
+	.tillapr-admin .tablenav.top .actions select {
+		max-width: 100%;
+	}
+
+	/* Now that the control is reachable on touch, give it the 44px minimum
+	   the front-end controls already meet; core sizes admin buttons to 40px. */
+	.tillapr-admin .tablenav.top .actions select,
+	.tillapr-admin .tablenav.top .actions .button {
+		min-height: 44px;
+	}
+
+	/*
+	 * Pagination at touch widths. The base 32px button box above is still
+	 * below the 44px minimum; raise the whole control (including the current
+	 * page marker) and stack the review count above it so five 44px cells fit
+	 * a 380px viewport. The line-height follows the 42px content box left by
+	 * the two 1px borders.
+	 */
+	.tillapr-admin .tablenav-pages {
+		float: none;
+		margin: 8px 0;
+		text-align: center;
+	}
+
+	.tillapr-admin .tablenav-pages .displaying-num {
+		display: block;
+		margin: 0 0 6px;
+	}
+
+	.tillapr-admin .tablenav-pages a.page-numbers,
+	.tillapr-admin .tablenav-pages .page-numbers.current {
+		min-width: 44px;
+		min-height: 44px;
+		line-height: 42px;
+	}
+
+	/*
+	 * The page-title actions are 40px high at 380px, just under the touch
+	 * minimum, and the filter Reset and "Show all ratings" links are bare
+	 * 15px-high anchors. Give each an explicit 44px box; inline-flex is what
+	 * lets the minimum height apply to an inline anchor.
+	 */
+	.tillapr-admin .page-title-action,
+	.tillapr-admin-filters .button-link,
+	.tillapr-admin .awr-bar__reset {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		min-width: 44px;
+		min-height: 44px;
+		padding: 0 8px;
+	}
+
+	/* Both Save changes controls on the Review Page screen, above and below
+	   the design picker, are core-sized at 40px. */
+	.awr-settings__actions .button,
+	.tillapr-admin p.submit .button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		min-height: 44px;
+	}
+
+	/*
+	 * The Review Page form is a touch surface too. Core leaves its selects at
+	 * 42px and its text, number and colour fields at 40px at phone widths, so
+	 * a thumb can miss the field it was aiming for. Raise every settings
+	 * control to the same 44px minimum as the buttons. The checkbox keeps its
+	 * native 25px glyph; the label around it is enlarged to a 44px target
+	 * instead (matching the review-table checkboxes below 600px), and the
+	 * negative margin keeps the visible box on the same left edge.
+	 */
+	.awr-settings .form-table select,
+	.awr-settings .form-table input[type="text"],
+	.awr-settings .form-table input[type="number"],
+	.awr-settings .form-table input[type="url"],
+	.awr-settings .form-table input[type="email"],
+	.awr-settings .form-table input[type="color"] {
+		min-height: 44px;
+	}
+
+	.awr-settings .form-table .awr-switch-target {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 44px;
+		min-height: 44px;
+		margin-left: -10px;
+		padding: 0 10px;
+	}
+}
+
+/*
+ * A tablet is a touch screen too. Between 601 and 782px the filter card sits
+ * behind its disclosure, but once opened its controls are still core-sized:
+ * measured with core's own admin CSS at 782px, the Filter button is 21px tall,
+ * Reset 18px, the search field 40px and the selects 42px, while the bulk
+ * controls beside them are 44px. The <=600px block below owns the phone
+ * layout; this closes the band in between without changing it.
+ */
+@media screen and ( min-width: 601px ) and ( max-width: 782px ) {
+
+	.tillapr-admin-filters select,
+	.tillapr-admin-filters input[type="search"],
+	.tillapr-admin-filters input[type="text"],
+	.tillapr-admin-filters input[type="number"],
+	.tillapr-admin-filters .awr-field--id > summary,
+	.tillapr-admin-filters .button,
+	.tillapr-admin-filters .button-link {
+		box-sizing: border-box;
+		min-height: 44px;
+	}
+
+	/*
+	 * `.button-link` is an inline anchor, so the minimum height is ignored
+	 * until it becomes a flex container. Keep its text centred in the target.
+	 */
+	.tillapr-admin-filters .button-link {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 44px;
+	}
+}
+
+/*
+ * 601-782px: the table keeps its 1060px readable minimum and the wrapper
+ * scrolls, but the row actions must not scroll out of reach. In this band the
+ * Review cell starts around 445px, so its 240px toolbar pushed Trash past the
+ * ~561px visible wrapper at 601px and left only a partial 60px action at the
+ * edge. Absolute-position the toolbar against the table row (the row is the
+ * containing block) so it spans the full row and starts at the wrapper's left
+ * edge; all five actions then sit inside the first ~320px at every width in
+ * this band. Every content cell reserves their height with padding so the
+ * toolbar does not overlap whichever cell is tallest. This is the "full-width action row"
+ * fix from the UX finding; the 1060px table and 140px Product column stay.
+ */
+@media screen and ( min-width: 601px ) and ( max-width: 782px ) {
+
+	/* The full-row toolbar below is permanent; a stale open/closed state must
+	   not pull it back into the narrow Review cell or off-screen. */
+	.awr-table tr.awr-actions-open .row-actions,
+	.awr-table tr.awr-actions-closed .row-actions {
+		position: absolute;
+		left: 0;
+		visibility: visible;
+	}
+
+	.wp-list-table.awr-table tbody tr {
+		position: relative;
+	}
+
+	/*
+	 * Core makes list-table cells `position: relative` for its own row actions
+	 * with a four-class, two-element selector. Match that specificity (plus one
+	 * element) so the cell stops containing the toolbar and the row does; a
+	 * plain `.awr-table .column-review` loses to core and the toolbar stays
+	 * 260px wide inside the 240px cell.
+	 */
+	table.wp-list-table.awr-table tr td.column-review:not(.check-column) {
+		position: static;
+	}
+
+	/*
+	 * Reserve the 52px action toolbar plus one normal 12px gap instead of a
+	 * flat 100px, and reserve it on EVERY content cell rather than on Review
+	 * alone. A table row is only as tall as its tallest cell: when a long
+	 * unbreakable author email makes .column-author taller than .column-review,
+	 * a Review-only reservation leaves the absolutely positioned toolbar
+	 * anchored to the row bottom with nothing below the email, so it overlaps
+	 * the address (measured 43px at 768px). Giving each content cell the same
+	 * padding keeps a 12px gap under whichever cell defines the row height.
+	 * The old flat 100px reservation left ~48px of dead space under every row
+	 * at 768px, which added almost a screenful per 20 reviews and made the
+	 * actions look detached from the excerpt.
+	 */
+	table.wp-list-table.awr-table tr td.column-author:not(.check-column),
+	table.wp-list-table.awr-table tr td.column-rating:not(.check-column),
+	table.wp-list-table.awr-table tr td.column-review:not(.check-column),
+	table.wp-list-table.awr-table tr td.column-product:not(.check-column),
+	table.wp-list-table.awr-table tr td.column-status:not(.check-column),
+	table.wp-list-table.awr-table tr td.column-date:not(.check-column) {
+		padding-bottom: calc( 52px + 0.75rem );
+	}
+
+	.awr-table .row-actions {
+		position: absolute;
+		right: auto;
+		bottom: 0;
+		left: 0;
+		width: 100%;
+		margin: 0;
+		padding: 0 10px;
+		box-sizing: border-box;
+	}
+}
+
+/* ------------------------------------------------------ Reduced motion */
+
+/* The layout cards transition on hover; honour a reduced-motion preference. */
+@media ( prefers-reduced-motion: reduce ) {
+
+	.tillapr-admin * {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+		scroll-behavior: auto !important;
+	}
+}
+
+/* ------------------------------------------------------ Phone stack */
+
+/*
+ * At phone widths the fixed-layout table puts the excerpt and every
+ * state-changing action in the horizontally scrolled middle, so a store owner
+ * has to pan sideways to approve or spam a review. Below 600px the table
+ * becomes one stacked card per review: the cells wrap to the column instead of
+ * scrolling off-screen, and the row actions render as a compact toolbar under
+ * the excerpt. The 601-1259px rules above still hold for 601-782px.
+ */
+@media screen and ( max-width: 600px ) {
+
+	/*
+	 * Each filter is a label stacked over its own control. When several
+	 * controls share a flex row, a narrow label can wrap separately from its
+	 * control: at 380px the Rating label sat at the far right of the Product
+	 * category row while its select started the next one. Give every field a
+	 * full row of its own so the label and its control always share a left
+	 * edge, and let the control fill that row instead of keeping its
+	 * desktop max-width.
+	 */
+	.tillapr-admin-filters .awr-field,
+	.tillapr-admin-filters .awr-field--id {
+		flex: 1 1 100%;
+		width: 100%;
+		max-width: 100%;
+	}
+
+	.tillapr-admin-filters .awr-field > select,
+	.tillapr-admin-filters .awr-field > input[type="search"],
+	.tillapr-admin-filters .awr-field > input[type="text"],
+	.tillapr-admin-filters .awr-field > input[type="number"] {
+		box-sizing: border-box;
+		width: 100%;
+		max-width: 100%;
+		/* Core's 1px/3px side margins offset the control from its own label. */
+		margin-left: 0;
+		margin-right: 0;
+		/* Core's 40px control is too short for a thumb; match the 44px Filter button. */
+		min-height: 44px;
+	}
+
+	/*
+	 * The product-ID disclosure is the only filter whose control is not a
+	 * form field. Its summary sets the row height, so give the tap target the
+	 * same 44px minimum while keeping the native disclosure marker.
+	 */
+	.tillapr-admin-filters .awr-field--id > summary {
+		box-sizing: border-box;
+		min-height: 44px;
+		padding: 13px 0;
+	}
+
+	.awr-table {
+		min-width: 0;
+	}
+
+	.wp-list-table.awr-table thead {
+		display: none;
+	}
+
+	/*
+	 * One card per review. The row itself is the card, so the checkbox and the
+	 * author share the first line and every other cell stacks below the
+	 * author. Resetting the cells' own border/background is what stops core's
+	 * blockified `.check-column` from rendering as a separate bordered band
+	 * above the review it selects.
+	 */
+	.wp-list-table.awr-table tbody tr {
+		display: grid;
+		grid-template-columns: 2.5em minmax( 0, 1fr );
+		align-items: start;
+		column-gap: 10px;
+		margin: 0 0 12px;
+		padding: 12px 14px;
+		border: 1px solid #dcdcde;
+		border-radius: 8px;
+		background: #fff;
+		box-shadow: 0 1px 1px rgba( 0, 0, 0, 0.04 );
+	}
+
+	.wp-list-table.awr-table tbody th,
+	.wp-list-table.awr-table tbody td {
+		display: block;
+		grid-column: 2;
+		width: auto;
+		padding: 6px 0;
+		border: 0;
+		background: transparent;
+		box-shadow: none;
+	}
+
+	.wp-list-table.awr-table tbody th.check-column {
+		grid-column: 1;
+		grid-row: 1;
+		width: auto;
+		padding: 2px 0 0;
+		margin: 0;
+	}
+
+	.wp-list-table.awr-table tbody td.column-author {
+		grid-column: 2;
+		grid-row: 1;
+		padding-top: 0;
+	}
+
+	.awr-table .column-cb {
+		width: auto;
+	}
+
+	/*
+	 * The header is hidden in the stacked layout, so the duplicate select-all
+	 * beside the bulk-action select takes over. It meets the same 44px touch
+	 * minimum as the select and button next to it.
+	 */
+	.awr-select-all-mobile {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		min-height: 44px;
+		font-weight: 600;
+	}
+
+	.awr-select-all-mobile input {
+		margin: 0;
+	}
+
+	/*
+	 * The desktop toolbar uses a 10px gap, but at phone widths the five
+	 * actions plus their 44px minimum targets exceed the review column: at
+	 * 380px the last action wrapped alone onto a second, mostly empty line.
+	 * A 4px gap keeps all five on one line at 380px while leaving every
+	 * target at its full 44px size. Core's `body:not(.plugins-php)
+	 * .row-actions` rule (0,2,1) also sets an 8px gap, so this selector adds
+	 * `.tillapr-admin` to outrank it rather than relying on source order.
+	 * Core's 16px right padding is trimmed for the same reason; min-width on
+	 * the anchor keeps each short action a 44px tap target.
+	 */
+	.tillapr-admin .awr-table .row-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2px 4px;
+		margin-top: 6px;
+	}
+
+	.tillapr-admin .awr-table .row-actions span a {
+		padding-left: 0;
+		padding-right: 0;
+	}
+
+	/*
+	 * The toolbar is already flex-spaced with the separators hidden. In the
+	 * stacked toolbar the gap alone spaces the actions, keeping every wrapped
+	 * item a whole action rather than a lone anonymous " | " flex item.
+	 */
+	.awr-table .row-actions .awr-action-sep {
+		display: none;
+	}
+
+	/*
+	 * Keep "View" on the same wrapped line as the moderation actions instead
+	 * of giving it a forced full-width row. At 380px the old `flex-basis:
+	 * 100%` rule pushed View alone onto a second line with a divider above it,
+	 * which read as a detached control rather than the last action in the
+	 * group. Let it wrap naturally beside Edit; the flex gap above already
+	 * spaces the actions and the hidden pipes leave no dangling separator.
+	 */
+	.awr-table .row-actions > .awr-action-group--view {
+		flex: 0 0 auto;
+	}
+
+	/*
+	 * Filter and Reset are the controls that narrow a long review list, but
+	 * core renders them at its ~30px control height while the row actions and
+	 * bulk controls on the same phone screen are 44px. Match those touch
+	 * targets; .button-link is an inline anchor, so it needs inline-flex for
+	 * the minimum height to apply.
+	 */
+	.tillapr-admin-filters .button,
+	.tillapr-admin-filters .button-link {
+		box-sizing: border-box;
+		min-height: 44px;
+		padding-top: 8px;
+		padding-bottom: 8px;
+	}
+
+	.tillapr-admin-filters .button-link {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 44px;
+	}
+}
+
+/* --------------------------------------------------- Filters disclosure */
+
+/*
+ * At phone and small-tablet widths the eleven filter fields used to sit above
+ * the list in full, pushing the first review about two and a half viewports
+ * down. The form is authored inside a native disclosure that is open on
+ * desktop (where the summary is hidden) and starts closed on a phone when no
+ * filter is active. Native <details> keeps the controls reachable without
+ * JavaScript; admin.js only closes it once on load.
+ */
+.tillapr-admin-filters__disclosure {
+	margin: 0;
+}
+
+.tillapr-admin-filters__disclosure > summary {
+	display: none;
+	list-style: none;
+}
+
+.tillapr-admin-filters__disclosure > summary::-webkit-details-marker {
+	display: none;
+}
+
+.tillapr-admin-filters__disclosure .tillapr-admin-filters {
+	margin: 0;
+}
+
+@media screen and ( max-width: 782px ) {
+
+	.tillapr-admin-filters__disclosure {
+		margin: 12px 0;
+		border: 1px solid #dcdcde;
+		border-radius: 4px;
+		background: #fff;
+	}
+
+	.tillapr-admin-filters__disclosure > summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		box-sizing: border-box;
+		min-height: 44px;
+		padding: 8px 12px;
+		cursor: pointer;
+		font-weight: 600;
+	}
+
+	.tillapr-admin-filters__disclosure > summary::after {
+		content: "\25BE";
+		font-size: 12px;
+		line-height: 1;
+		transition: transform 0.15s ease;
+	}
+
+	.tillapr-admin-filters__disclosure[open] > summary::after {
+		transform: rotate( 180deg );
+	}
+
+	.tillapr-admin-filters__disclosure .tillapr-admin-filters {
+		border: 0;
+		border-top: 1px solid #f0f0f1;
+		border-radius: 0;
+	}
+
+	.awr-filter-count {
+		margin-left: auto;
+		padding: 2px 8px;
+		border-radius: 999px;
+		background: #f0f0f1;
+		color: #50575e;
+		font-size: 12px;
+		font-weight: 600;
+	}
+}
+
+@media screen and ( max-width: 600px ) {
+
+	/*
+	 * Six tiles (five status cards plus the average) in one row made the card
+	 * block about 1.5 viewports tall. Three columns give two compact rows and
+	 * keep the documented order.
+	 */
+	.tillapr-admin .awr-cards {
+		display: grid;
+		grid-template-columns: repeat( 3, minmax( 0, 1fr ) );
+		gap: 8px;
+	}
+
+	.tillapr-admin .awr-card {
+		min-width: 0;
+		padding: 8px 10px;
+	}
+
+	.tillapr-admin .awr-card__value {
+		font-size: 1.3rem;
+		line-height: 1.2;
+	}
+
+	.tillapr-admin .awr-card__label {
+		font-size: 11px;
+		line-height: 1.3;
+	}
+
+	/*
+	 * The visible checkbox stays 25px, but the label around it is the tap
+	 * target: 44x44 so a thumb in a twenty-row list does not tick the
+	 * neighbouring review. The extra grid column keeps it from crowding the
+	 * author cell.
+	 */
+	.wp-list-table.awr-table tbody tr {
+		grid-template-columns: 3em minmax( 0, 1fr );
+	}
+
+	.wp-list-table.awr-table th.check-column .awr-check-target,
+	.awr-select-all-mobile {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 44px;
+		min-height: 44px;
+		padding: 0 4px;
+		cursor: pointer;
+	}
+
+	.awr-select-all-mobile {
+		gap: 6px;
+		justify-content: flex-start;
+		font-weight: 600;
+	}
+}
+
+/*
+ * At 320px the review column is only about 224px wide, so even with the 4px
+ * gap the five 44px actions cannot sit on one line: View wrapped alone below
+ * Edit. Let the review cell use the whole card at this width; the excerpt
+ * simply starts at the card edge instead of indenting past the checkbox, and
+ * the action toolbar gets the ~264px it needs to keep all five together.
+ */
+@media screen and ( max-width: 360px ) {
+
+	.wp-list-table.awr-table tbody td.column-review {
+		grid-column: 1 / -1;
+	}
+}

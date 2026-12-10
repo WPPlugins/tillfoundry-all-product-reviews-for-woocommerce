@@ -1,0 +1,74 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "all-reviews/summary",
+	"title": "Review Rating Summary",
+	"category": "widgets",
+	"icon": "chart-bar",
+	"description": "The average score and the 1-5 star distribution of your product reviews.",
+	"keywords": [
+		"reviews",
+		"rating",
+		"stars",
+		"summary"
+	],
+	"textdomain": "tillfoundry-all-product-reviews-for-woocommerce",
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"align": [
+			"wide",
+			"full"
+		],
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"attributes": {
+		"accent": {
+			"type": "string",
+			"default": ""
+		},
+		"productId": {
+			"type": "string",
+			"default": ""
+		},
+		"category": {
+			"type": "string",
+			"default": ""
+		},
+		"verified": {
+			"type": "string",
+			"default": ""
+		},
+		"photos": {
+			"type": "string",
+			"default": ""
+		},
+		"search": {
+			"type": "string",
+			"default": ""
+		},
+		"showScore": {
+			"type": "boolean",
+			"default": true
+		},
+		"showBars": {
+			"type": "boolean",
+			"default": true
+		},
+		"showReset": {
+			"type": "boolean",
+			"default": true
+		},
+		"showCount": {
+			"type": "boolean",
+			"default": true
+		},
+		"showRating": {
+			"type": "boolean",
+			"default": true
+		}
+	}
+}

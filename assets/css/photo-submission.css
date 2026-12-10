@@ -1,0 +1,214 @@
+/**
+ * Photo review submission form.
+ *
+ * Scoped to .awr-submission so it can never restyle the surrounding theme or
+ * WordPress admin. Colours follow the plugin's design tokens when the
+ * stylesheet is loaded alongside a review design.
+ */
+
+.awr-submission {
+	--awr-submission-accent: var( --awr-accent, #2c6ecb );
+	--awr-submission-line: rgba( 0, 0, 0, 0.15 );
+	--awr-submission-success: #1a7f37;
+	--awr-submission-error: #b32d2e;
+	/*
+	 * Fields paint their own background, so they cannot inherit the theme's
+	 * text colour: on a dark theme that is light text on the white field.
+	 * Pair the field background with its own foreground and let a theme that
+	 * replaces --awr-surface pair it through --awr-surface-text.
+	 */
+	--awr-submission-field: #fff;
+	--awr-submission-field-text: #1d2327;
+	max-width: 40rem;
+	margin: 1.5rem auto;
+	color: inherit;
+}
+
+.awr-submission__title {
+	margin: 0 0 0.5rem;
+	font-size: 1.25em;
+}
+
+.awr-submission__intro {
+	margin: 0 0 1rem;
+}
+
+.awr-submission__product {
+	margin: 0 0 1rem;
+	font-weight: 600;
+}
+
+.awr-submission__field,
+.awr-submission__rating {
+	display: block;
+	margin: 0 0 1rem;
+	padding: 0;
+	border: 0;
+}
+
+.awr-submission__field label,
+.awr-submission__rating legend {
+	display: block;
+	margin-bottom: 0.25rem;
+	font-weight: 600;
+}
+
+.awr-submission__field input[type="text"],
+.awr-submission__field input[type="email"],
+.awr-submission__field input[type="file"],
+.awr-submission__field textarea {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 100%;
+	min-height: 44px;
+	padding: 0.5rem;
+	border: 1px solid var( --awr-submission-line );
+	border-radius: 4px;
+	background: var( --awr-surface, var( --awr-submission-field, #fff ) );
+	color: var( --awr-surface-text, var( --awr-submission-field-text, #1d2327 ) );
+}
+
+/* The native file control is shorter than a text field on every browser. */
+.awr-submission__field input[type="file"] {
+	padding: 0.35rem 0.5rem;
+	line-height: 1.4;
+}
+
+/* A refused field keeps a visible, non-colour cue as well as aria-invalid. */
+.awr-submission__field [aria-invalid="true"] {
+	border-width: 2px;
+	border-color: var( --awr-submission-error );
+}
+
+.awr-submission__field input:focus-visible,
+.awr-submission__field input[type="file"]:focus-visible,
+.awr-submission__field textarea:focus-visible {
+	outline: 2px solid var( --awr-submission-accent );
+	outline-offset: 2px;
+}
+
+.awr-submission__star {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	min-height: 44px;
+	margin-right: 0.75rem;
+	padding: 0 0.35rem;
+	border-radius: 4px;
+}
+
+/* The radio itself is small; show focus around the whole 44px target. */
+.awr-submission__star:focus-within {
+	outline: 2px solid var( --awr-submission-accent );
+	outline-offset: 2px;
+}
+
+.awr-submission__hint {
+	display: block;
+	margin-top: 0.25rem;
+	font-size: 0.875em;
+	opacity: 0.8;
+}
+
+.awr-submission__files {
+	display: block;
+	margin-top: 0.5rem;
+	font-size: 0.875em;
+}
+
+.awr-submission__files-warning {
+	display: block;
+	margin-top: 0.15rem;
+	color: var( --awr-submission-error );
+}
+
+.awr-submission__submit {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	padding: 0.6rem 1.2rem;
+	border: 0;
+	border-radius: 4px;
+	background: var( --awr-submission-accent );
+	color: #fff;
+	font: inherit;
+	cursor: pointer;
+}
+
+.awr-submission__submit:focus-visible {
+	outline: 2px solid var( --awr-submission-accent );
+	outline-offset: 2px;
+}
+
+.awr-submission__submit[disabled] {
+	opacity: 0.7;
+	cursor: progress;
+}
+
+/*
+ * A preview disables submission because no form policy is recorded for it.
+ * That is a state, not a pending request, so keep the ready cursor instead of
+ * the busy one above.
+ */
+.awr-submission__submit--preview,
+.awr-submission__submit--preview[disabled] {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+.awr-submission__message {
+	margin: 0 0 1rem;
+	padding: 0.75rem 1rem;
+	border-radius: 4px;
+	border-left: 4px solid currentColor;
+	background: rgba( 0, 0, 0, 0.04 );
+}
+
+.awr-submission__message--success {
+	color: var( --awr-submission-success );
+}
+
+.awr-submission__message--error {
+	color: var( --awr-submission-error );
+}
+
+/*
+ * The script moves focus to the notice itself after a refusal so a screen
+ * reader and a sighted visitor both land on the reason. A non-interactive
+ * notice must not paint the browser's default input focus ring: that reads as
+ * an editable field and its blue competes with the error colour. Draw the
+ * indicator inside the notice, in the notice's own colour, instead.
+ */
+.awr-submission__message:focus,
+.awr-submission__message:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -2px;
+}
+
+/*
+ * The confirmation is the final state: keep it visibly a state, not a stray
+ * paragraph, and give it the same left rule as the message above it.
+ */
+.awr-submission__received {
+	margin: 0 0 1rem;
+	padding: 0.75rem 1rem;
+	border-left: 4px solid var( --awr-submission-success );
+	border-radius: 4px;
+	background: rgba( 0, 0, 0, 0.04 );
+	color: var( --awr-submission-success );
+}
+
+.awr-submission__notice {
+	margin: 0 0 1rem;
+	opacity: 0.85;
+}
+
+/* Honeypot: present for bots, invisible to people and assistive tech. */
+.awr-submission__hp {
+	position: absolute !important;
+	left: -9999px !important;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+}
